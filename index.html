@@ -69,6 +69,7 @@ h1{font:600 30px/1.05 Literata,Georgia,serif;margin:4px 0 2px;text-wrap:balance}
 .rate .no{color:var(--red);border-color:var(--red)}
 .rate .yes{color:var(--ok);border-color:var(--ok)}
 .ask{padding:16px 18px;border-top:1px solid var(--rule)}
+.btn.go{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);margin-top:6px}
 .qs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
 .qs button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:transparent;font-size:13px}
 .msgs{display:grid;gap:8px;margin-bottom:10px}
@@ -198,11 +199,18 @@ function render(){
       ${shown?verdict+`<div class="expl"><h3>Vysvětlení</h3><p>${esc(ex)}</p></div>`:`<button class="btn pri" id="reveal">Ukázat odpověď</button>`}
     </div>
     ${shown?`<div class="rate"><button class="btn no" data-r="0">Neumím</button><button class="btn yes" data-r="1">Umím</button></div>
-`:''}
+    <div class="ask"><h3>Doptat se Clauda</h3>
+      <p class="hint">Otevře nový chat na claude.ai s touto kartou, správnou odpovědí a vysvětlením. Dopiš, na co se chceš zeptat.</p>
+      <a class="btn go" id="askc" href="${esc(askUrl(cur))}" target="_blank" rel="noopener noreferrer">Zeptat se v Claudovi</a></div>`:''}
   </article>
   <div class="nav"><button class="btn" id="skip">Přeskočit</button><span class="sp"></span></div>`;
 }
 
+function askUrl(i){
+  const [text,opts,ok,ex,x]=Q[i];
+  const p=`Jsem student 3. ročníku medicíny a učím se na test z farmakologie. Pomoz mi pochopit tuto testovou otázku. Odpovídej česky, stručně a prostým textem.\n\nOtázka: ${text}\nMožnosti:\n${opts.map((o,j)=>`${L[j]}) ${o}`).join('\n')}\nSprávně: ${ok.map(j=>L[j]).join(', ')}\nVysvětlení z kartičky: ${ex}${x?'\n(Pozor: klíč u této otázky je rekonstruovaný z poznámek spolužáků, ne oficiální.)':''}\n\nMůj dotaz: `;
+  return 'https://claude.ai/new?q='+encodeURIComponent(p);
+}
 function drawChat(){
   const box=$('msgs');if(!box)return;
   box.textContent='';
